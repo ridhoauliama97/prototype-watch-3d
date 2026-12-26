@@ -24,13 +24,31 @@
 <link rel="alternate" hreflang="id" href="/id/watch/">
 <link rel="alternate" hreflang="en" href="/en/watch/">
 <link rel="alternate" hreflang="x-default" href="/en/watch/">
-<link rel="stylesheet" href="/static/watch.css">
-<link rel="stylesheet" href="/static/watch-theme.css">
-<link rel="stylesheet" href="/static/watch-tutorial.css">
+<link rel="preload" href="/static/watch.js" as="script" fetchpriority="high">
+<link rel="preload" href="/static/manrope-cd98ce1a554.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/cormorant-garamond-8197bf53615.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/barlow-semi-condensed-0d7513795ea.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/bodoni-moda-a4975772d31.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/watch.css" as="style" fetchpriority="high" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" href="/static/watch-theme.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" href="/static/watch-tutorial.css" as="style" fetchpriority="low" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/static/watch.css"><link rel="stylesheet" href="/static/watch-theme.css"><link rel="stylesheet" href="/static/watch-tutorial.css"></noscript>
+<style>
+:root{color-scheme:light;--paper:#f2efe9}
+html{background:#e7e3dc}
+body{margin:0;height:100dvh;overflow:hidden;background:radial-gradient(ellipse 80% 96% at 36% 29%,#f9f9f8 0,#e9e9e9 52%,#cfd3d9 103%);color:#202832;font:500 14px/1.5 Manrope,system-ui,sans-serif}
+#stage{position:fixed;inset:0}
+#view{display:block;width:100%;height:100%}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;letter-spacing:.18em;font-size:12px;pointer-events:none}
+#loading .compass svg{display:block;width:46px;height:46px;animation:winding 6s linear infinite}
+[hidden]{display:none!important}
+@keyframes winding{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#loading .compass svg{animation:none}}
+</style>
 </head>
 <body>
 <div id="stage"><canvas id="view" tabindex="0" aria-label="Jam tangan 3D Prototype 01. Seret untuk memutar, gulir untuk memperbesar, Shift+seret untuk menggeser."></canvas></div>
-<div id="loading" role="status"><span class="compass"></span><span>Menyusun mekanisme</span></div>
+<div id="loading" role="status"><span class="compass"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width="1.05" aria-hidden="true"><circle cx="0" cy="0" r="15.36"/><g transform="rotate(0)"><path fill="currentColor" stroke="none" d="M0 0 0 -21 -3.28 -3.28Z"/><path stroke-width=".8" d="M0 0 0 -21 3.28 -3.28Z"/></g><g transform="rotate(45)"><path fill="currentColor" stroke="none" d="M0 0 0 -12 -3.28 -3.28Z"/><path stroke-width=".8" d="M0 0 0 -12 3.28 -3.28Z"/></g><g transform="rotate(90)"><path fill="currentColor" stroke="none" d="M0 0 0 -21 -3.28 -3.28Z"/><path stroke-width=".8" d="M0 0 0 -21 3.28 -3.28Z"/></g><g transform="rotate(135)"><path fill="currentColor" stroke="none" d="M0 0 0 -12 -3.28 -3.28Z"/><path stroke-width=".8" d="M0 0 0 -12 3.28 -3.28Z"/></g><g transform="rotate(180)"><path fill="currentColor" stroke="none" d="M0 0 0 -21 -3.28 -3.28Z"/><path stroke-width=".8" d="M0 0 0 -21 3.28 -3.28Z"/></g><g transform="rotate(225)"><path fill="currentColor" stroke="none" d="M0 0 0 -12 -3.28 -3.28Z"/><path stroke-width=".8" d="M0 0 0 -12 3.28 -3.28Z"/></g><g transform="rotate(270)"><path fill="currentColor" stroke="none" d="M0 0 0 -21 -3.28 -3.28Z"/><path stroke-width=".8" d="M0 0 0 -21 3.28 -3.28Z"/></g><g transform="rotate(315)"><path fill="currentColor" stroke="none" d="M0 0 0 -12 -3.28 -3.28Z"/><path stroke-width=".8" d="M0 0 0 -12 3.28 -3.28Z"/></g><circle cx="0" cy="0" r="1.61" fill="var(--paper)"/></svg></span><span>Menyusun mekanisme</span></div>
 <div id="hud" hidden>
  <header class="wordmark"><span class="compass"></span><div><div class="serif">Prototype <i>01</i></div><div class="edition">QUANTIÈME PERPÉTUEL</div></div></header>
  <nav aria-label="Ganti tali" id="bands"></nav>
@@ -47,7 +65,7 @@
  </aside>
 </div>
 <noscript><style>#loading{display:none}#hud{display:none!important}body{display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}</style>Aktifkan JavaScript untuk menjelajahi jam tangan ini.</noscript>
-<script src="/static/watch.js"></script>
-<script src="/static/watch-tutorial.js"></script>
+<script src="/static/watch.js" defer fetchpriority="high"></script>
+<script src="/static/watch-tutorial.js" defer></script>
 </body>
 </html>

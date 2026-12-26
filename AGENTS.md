@@ -29,6 +29,7 @@ Hand-authored files live directly under `public/static/`: `watch.css`, `watch-th
 - `scripts/test-localization.mjs` hard-codes counts (607 translation sites, 569 English source strings), exact generated snippets, and stylesheet order. Intentional bundle or copy changes require updating those expectations alongside the build output.
 - `watch-theme.css` loads after `watch.css`; dark-theme rules must stay scoped to `body.night` (with `html:has(body.night)` where needed) so the light theme remains untouched.
 - `watch-tutorial.css` and `watch-tutorial.js` provide the first-visit onboarding tutorial on both watch pages; they are hand-authored, not generated. The tutorial is gated by `localStorage["prototype-01-tutorial-seen-v1"]`, opens after the watch finishes loading, and uses bilingual copy from `COPY` in the script. Update both languages together and keep its script after `watch.js` in the watch template.
+- `watch.template.html` carries the first-load performance path: it preloads `watch.js` and the four woff2 fonts, inlines critical loading-screen CSS, loads the external CSS non-blockingly (`preload` + `onload`), and defers both scripts. Keep these hints aligned with the actual asset filenames; `test-localization.mjs` asserts them.
 
 ## Deployment
 

@@ -167,12 +167,22 @@ for (const html of [idWatch, enWatch]) {
   assert.ok(baseCss !== -1 && themeCss > baseCss, "Dark theme stylesheet must load after the base watch stylesheet");
 }
 
-// First-visit tutorial and its asset hookup.
+// First-load performance hints and tutorial asset hookup.
 for (const html of [idWatch, enWatch]) {
   const tutorialCss = html.indexOf('href="/static/watch-tutorial.css"');
   assert.ok(tutorialCss > html.indexOf('href="/static/watch-theme.css"'), "Tutorial stylesheet must load after the watch theme");
-  assert.ok(html.includes('<script src="/static/watch.js"></script>'), "Watch bundle script tag missing");
-  assert.ok(html.includes('<script src="/static/watch-tutorial.js"></script>'), "Tutorial script tag missing");
+  assert.ok(html.includes('<link rel="preload" href="/static/watch.js" as="script" fetchpriority="high">'), "Watch bundle preload missing");
+  assert.ok(html.includes('<link rel="preload" href="/static/watch.css" as="style" fetchpriority="high"'), "Non-blocking watch stylesheet preload missing");
+  for (const font of [
+    "manrope-cd98ce1a554.woff2",
+    "cormorant-garamond-8197bf53615.woff2",
+    "barlow-semi-condensed-0d7513795ea.woff2",
+    "bodoni-moda-a4975772d31.woff2",
+  ]) {
+    assert.ok(html.includes(`<link rel="preload" href="/static/${font}" as="font" type="font/woff2" crossorigin>`), `Font preload missing: ${font}`);
+  }
+  assert.ok(html.includes('<script src="/static/watch.js" defer fetchpriority="high"></script>'), "Deferred watch bundle script tag missing");
+  assert.ok(html.includes('<script src="/static/watch-tutorial.js" defer></script>'), "Deferred tutorial script tag missing");
 }
 const tutorialJs = read("public/static/watch-tutorial.js");
 const tutorialCss = read("public/static/watch-tutorial.css");
