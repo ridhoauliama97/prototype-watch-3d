@@ -177,6 +177,57 @@ body.landing footer .signature > svg {
   height: 28px;
 }
 
+body.landing footer .footer-meta {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+
+body.landing footer .copyright {
+  color: #b5b5b8;
+  font: 500 11px/1.6 var(--ui);
+  letter-spacing: 0.045em;
+}
+
+body.landing footer .repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid #ffffff26;
+  border-radius: 999px;
+  background: #ffffff0a;
+  color: #dedbd5;
+  font: 500 11.5px/1.3 var(--ui);
+  letter-spacing: 0.025em;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+body.landing footer .repo-link svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+body.landing footer .repo-link span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body.landing footer .repo-link:hover {
+  border-color: #ffffff52;
+  background: #ffffff14;
+  color: #fff;
+}
+
+body.landing footer .repo-link:focus-visible {
+  outline: 2px solid #c5b89d;
+  outline-offset: 3px;
+}
+
 @media (max-width: 980px) {
   .landing-head {
     grid-template-columns: 1fr;
@@ -198,6 +249,12 @@ body.landing footer .signature > svg {
 
   .view-card:last-child figure {
     aspect-ratio: 16 / 7;
+  }
+}
+
+@media (max-width: 800px) {
+  body.landing footer .footer-meta {
+    align-items: flex-start;
   }
 }
 

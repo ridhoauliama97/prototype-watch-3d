@@ -227,9 +227,23 @@ for (const fallback of [read("public/index.html"), read("public/watch/index.html
   assert.ok(fallback.includes('location.replace("/en/watch/" + location.search + location.hash)'), "Fallback script must preserve query/hash on /en/watch/");
 }
 assert.ok(idHome.includes("Jelajahi dalam 3D") && idHome.includes("Bahasa Indonesia") && idHome.includes("English"));
-assert.ok(enHome.includes("Explore in 3D") && enHome.includes("Bahasa Indonesia") && enHome.includes("English"));
+assert.ok(enHome.includes("Explore in 3D") && enHome.includes("English") && enHome.includes("Bahasa Indonesia"));
 assert.ok(idHome.includes("Tiga sudut pandang, satu jam tangan"));
 assert.ok(enHome.includes("Three views, one watch"));
+
+// Footer copyright and GitHub repository link.
+for (const html of [idHome, enHome]) {
+  assert.ok(html.includes('class="footer-row footer-meta"'), "Footer metadata row missing");
+  assert.ok(html.includes('class="copyright"'), "Footer copyright missing");
+  assert.ok(html.includes("© 2026 Prototype 01"), "Footer copyright year or name missing");
+  assert.ok(html.includes('class="repo-link"'), "Footer GitHub link missing");
+  assert.ok(html.includes('href="https://github.com/ridhoauliama97/prototype-watch-3d"'), "Footer repository URL missing");
+  assert.ok(html.includes('target="_blank" rel="noopener noreferrer"'), "Footer repository link must safely open in a new tab");
+  assert.ok(html.includes("github.com/ridhoauliama97/prototype-watch-3d"), "Footer repository URL label missing");
+  assert.ok(html.includes("<svg viewBox=\"0 0 16 16\""), "Footer GitHub icon missing");
+}
+assert.ok(enHome.includes("All rights reserved."));
+assert.ok(idHome.includes("Hak cipta dilindungi."));
 
 for (const asset of [
   "public/static/watch.js",

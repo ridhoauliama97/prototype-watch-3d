@@ -167,7 +167,11 @@ const landingPages = {
     ],
     FOOTER_NOTE:
       "Studi desain interaktif. Cadangan daya, lompatan tanggal, dan escapement menggunakan batasan gerak yang diidealkan. Toleransi fisik dan ketepatan waktu belum diuji.",
-    FOOTER_CREDITS: "Relief bulan　NASA’s Scientific Visualization Studio　·　LRO LOLA / LROC",
+    FOOTER_CREDITS: "Prototype 01 | NASA's Scientific Visualization Studio · LRO LOLA / LROC",
+    COPYRIGHT: "© 2026 Prototype 01. Hak cipta dilindungi.",
+    REPO_URL: "https://github.com/ridhoauliama97/prototype-watch-3d",
+    REPO_LABEL: "github.com/ridhoauliama97/prototype-watch-3d",
+    REPO_ARIA: "Buka repositori GitHub di tab baru",
   },
   en: {
     LANG: "en",
@@ -257,7 +261,11 @@ const landingPages = {
     ],
     FOOTER_NOTE:
       "An interactive design study. Power reserve, date jump and escapement use idealised motion constraints. Physical tolerances and timekeeping have not been tested.",
-    FOOTER_CREDITS: "Lunar relief　NASA’s Scientific Visualization Studio　·　LRO",
+    FOOTER_CREDITS: "Prototype-01 | NASA's Scientific Visualization Studio · LRO LOLA / LROC",
+    COPYRIGHT: "© 2026 Prototype 01. All rights reserved.",
+    REPO_URL: "https://github.com/ridhoauliama97/prototype-watch-3d",
+    REPO_LABEL: "github.com/ridhoauliama97/prototype-watch-3d",
+    REPO_ARIA: "Open the GitHub repository in a new tab",
   },
 };
 
