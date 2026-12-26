@@ -1,0 +1,249 @@
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+import { parse } from "@babel/parser";
+import traverseModule from "@babel/traverse";
+import * as t from "@babel/types";
+
+const traverse = traverseModule.default ?? traverseModule;
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const sourcePath = path.join(root, "src/vendor/watch.original.js");
+const dictionaryPath = path.join(root, "src/locales/id-watch.json");
+const copyOverridesPath = path.join(root, "src/locales/watch-copy-overrides.json");
+const outputPath = path.join(root, "public/static/watch.js");
+
+const source = fs.readFileSync(sourcePath, "utf8");
+const dictionary = JSON.parse(fs.readFileSync(dictionaryPath, "utf8"));
+const copyOverrides = JSON.parse(fs.readFileSync(copyOverridesPath, "utf8"));
+const ast = parse(source, { sourceType: "script", allowReturnOutsideFunction: true });
+
+const stringValue = node => {
+  if (t.isStringLiteral(node)) return node.value;
+  if (t.isTemplateLiteral(node) && node.expressions.length === 0) return node.quasis[0].value.cooked;
+  return null;
+};
+
+const triples = [];
+const missing = new Set();
+
+traverse(ast, {
+  MemberExpression(nodePath) {
+    const node = nodePath.node;
+    if (!node.computed || !t.isIdentifier(node.property, { name: "__prototypeLocale" })) return;
+    if (!t.isArrayExpression(node.object)) {
+      throw new Error(`Unexpected non-array __prototypeLocale lookup at offset ${node.start}`);
+    }
+    const values = node.object.elements.map(stringValue);
+    if (values.length !== 3 || values.some(value => value === null)) {
+      throw new Error(`Unexpected translation triple at offset ${node.start}`);
+    }
+    triples.push({ kind: "array", start: node.object.start, end: node.object.end, source: values });
+  },
+  CallExpression(nodePath) {
+    const node = nodePath.node;
+    if (!t.isIdentifier(node.callee, { name: "oe" })) return;
+    const values = node.arguments.map(stringValue);
+    if (values.length !== 3 || values.some(value => value === null)) {
+      throw new Error(`Unexpected oe() translation call at offset ${node.start}`);
+    }
+    triples.push({ kind: "call", start: node.start, end: node.end, source: values });
+  },
+});
+
+for (const triple of triples) {
+  if (!(triple.source[1] in dictionary)) missing.add(triple.source[1]);
+}
+if (missing.size > 0) {
+  throw new Error(`Missing Indonesian translations for:\n- ${[...missing].join("\n- ")}`);
+}
+for (const [originalSource, override] of Object.entries(copyOverrides)) {
+  if (!(originalSource in dictionary)) throw new Error(`Copy override has no matching dictionary key: ${originalSource}`);
+  if (typeof override.en !== "string" || override.en.length === 0) throw new Error(`Copy override needs a non-empty English replacement: ${originalSource}`);
+}
+
+const englishFor = originalEnglish => copyOverrides[originalEnglish]?.en ?? originalEnglish;
+const expectedByEnglish = new Map();
+for (const triple of triples) {
+  const originalEnglish = triple.source[1];
+  const english = englishFor(originalEnglish);
+  const indonesian = dictionary[originalEnglish];
+  if (expectedByEnglish.has(english) && expectedByEnglish.get(english) !== indonesian) {
+    throw new Error(`Conflicting translations for overridden English copy: ${english}`);
+  }
+  expectedByEnglish.set(english, indonesian);
+}
+
+const replacements = triples.map(triple => {
+  const [zh, en, ja] = triple.source;
+  const id = dictionary[en];
+  const english = englishFor(en);
+  // Emit two-slot lookups only: index 0 = Bahasa Indonesia, index 1 = English.
+  // The original Japanese slot is deliberately dropped so the bundle carries no third locale.
+  if (triple.kind === "array") {
+    return {
+      start: triple.start,
+      end: triple.end,
+      text: `[${JSON.stringify(id)},${JSON.stringify(english)}]`,
+    };
+  }
+  return {
+    start: triple.start,
+    end: triple.end,
+    text: `oe(${JSON.stringify(id)},${JSON.stringify(english)})`,
+  };
+});
+
+replacements.sort((a, b) => b.start - a.start);
+let output = source;
+for (const replacement of replacements) {
+  output = output.slice(0, replacement.start) + replacement.text + output.slice(replacement.end);
+}
+
+const replaceExactlyOnce = (haystack, search, replacement, label) => {
+  const first = haystack.indexOf(search);
+  if (first === -1) throw new Error(`Could not find ${label}`);
+  if (haystack.indexOf(search, first + search.length) !== -1) throw new Error(`Found ${label} more than once`);
+  return haystack.slice(0, first) + replacement + haystack.slice(first + search.length);
+};
+
+// Map document language to the compact triple index: English is index 1 (default), Indonesian index 0.
+output = replaceExactlyOnce(
+  output,
+  'var __prototypeLocale=({en:1,ja:2})[document.documentElement.lang]||0;',
+  '/* Localized clone: English (default) + Bahasa Indonesia. Generated by scripts/build-watch.mjs. */\nvar __prototypeLocale=({id:0,en:1})[document.documentElement.lang]??1;',
+  "prototype locale bootstrap",
+);
+
+// Replace the original zh/en/ja locale registry and oe() helper with the en/id registry (English default).
+const registryStart = output.indexOf('var k1=["zh","en","ja"]');
+const registryEndMarker = ",qe=(i,t=document)=>t.querySelector(i)";
+const registryEnd = output.indexOf(registryEndMarker, registryStart);
+if (registryStart === -1 || registryEnd === -1) throw new Error("Could not find locale registry block");
+const newRegistry =
+  'var k1=["en","id"],' +
+  'E1={en:"English",id:"Bahasa Indonesia"},' +
+  'em={en:"EN",id:"ID"},' +
+  'Gn=(document.documentElement.lang||"").startsWith("id")?"id":"en",' +
+  "oe=(i,t)=>({id:i,en:t})[Gn]";
+output = output.slice(0, registryStart) + newRegistry + output.slice(registryEnd);
+output = replaceExactlyOnce(output, 'r.hreflang=n==="zh"?"zh-Hant":n', "r.hreflang=n", "legacy hreflang mapping");
+
+// Short labels used by the horizontal view navigation on compact screens.
+const shortLabelsPattern = /let T=Gn==="en"\?\[[^\]]*\]:Gn==="ja"\?\[[^\]]*\]:\[\];/;
+if (!shortLabelsPattern.test(output)) throw new Error("Could not find compact view labels");
+output = output.replace(
+  shortLabelsPattern,
+  'let T=Gn==="en"?["Dial","Back","Side","45\\xB0","Moon","Balance","Rotor","Layers"]:["Dial","Mesin","Profil","45\\xB0","Bulan","Imbang","Rotor","Terurai"];',
+);
+
+// Default the watch clock to the device's local wall-clock date and time.
+// position() stores wall-clock seconds (not UTC), so shift the timestamp by the local timezone offset.
+output = replaceExactlyOnce(
+  output,
+  "this.position(Date.UTC(2027,8,15,22,8,37)/1e3)",
+  "this.position((()=>{let t=new Date;return t.getTime()/1e3-t.getTimezoneOffset()*60})())",
+  "studio-time clock seed",
+);
+
+// Localize the watch's own day and month markings (dial registers, movement week display and date readout).
+const dayMonthPattern =
+  /Pl=\["SUN","MON","TUE","WED","THU","FRI","SAT"\],wf=\["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"\],/;
+if (!dayMonthPattern.test(output)) throw new Error("Could not find day/month label arrays");
+output = output.replace(
+  dayMonthPattern,
+  'Pl=document.documentElement.lang==="id"?["MIN","SEN","SEL","RAB","KAM","JUM","SAB"]:["SUN","MON","TUE","WED","THU","FRI","SAT"],' +
+    'wf=document.documentElement.lang==="id"?["JAN","FEB","MAR","APR","MEI","JUN","JUL","AGU","SEP","OKT","NOV","DES"]:["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],',
+);
+
+// Indonesian noun phrases put the head noun first ("Jarum hari", "Subdial bulan").
+// The original bundle concatenates the label before these suffixes, so reorder the three register/pipe/hand names for `id`.
+const reorderIdPhrases = (haystack, pattern, makeId) =>
+  haystack.replace(pattern, (match, ...groups) => makeId(groups));
+
+const beforePhrasePasses = output;
+output = reorderIdPhrases(
+  output,
+  /Rt\(Se,2,n\+"Face",(s\+)(\[[^\]]*\]\[__prototypeLocale\])/g,
+  ([, arrayLookup]) => `Rt(Se,2,n+"Face",(Gn==="id"?"Subdial "+s.toLowerCase():s+${arrayLookup})`,
+);
+output = reorderIdPhrases(
+  output,
+  /Rt\(Se,3,n\+"Hub",(s\+)(\[[^\]]*\]\[__prototypeLocale\])/g,
+  ([, arrayLookup]) => `Rt(Se,3,n+"Hub",(Gn==="id"?"Tabung "+s.toLowerCase():s+${arrayLookup})`,
+);
+output = reorderIdPhrases(
+  output,
+  /Rt\(Se,1,n,(s\+)(\[[^\]]*\]\[__prototypeLocale\])/g,
+  ([, arrayLookup]) => `Rt(Se,1,n,(Gn==="id"?"Jarum "+s.toLowerCase():s+${arrayLookup})`,
+);
+if (output === beforePhrasePasses) throw new Error("Could not reorder Indonesian register phrases");
+
+// Marker names read "Jam 12 · Batang ganda" in Indonesian instead of "12 arah jam · Batang ganda".
+const beforeMarkerPass = output;
+output = output.replace(/\(u\|\|12\)\+(\[[^\]]*\]\[__prototypeLocale\])/g, (match, arrayLookup) =>
+  `((Gn==="id"?"Jam "+(u||12)+" · ":(u||12)+${arrayLookup}))`,
+);
+if (output === beforeMarkerPass) throw new Error("Could not reorder Indonesian marker names");
+
+// Derived arbor names read "Poros pinion menit" instead of "menit poros".
+const beforeArborPass = output;
+output = output.replace(
+  /n\.name\.replace\((\[[^\]]*\]\[__prototypeLocale\]),""\)\+(\[[^\]]*\]\[__prototypeLocale\])/g,
+  (match, replaceLookup, suffixLookup) =>
+    `(Gn==="id"?"Poros "+n.name.toLowerCase():n.name.replace(${replaceLookup},"")+${suffixLookup})`,
+);
+if (output === beforeArborPass) throw new Error("Could not reorder Indonesian arbor names");
+
+// Bracelet part names put the head noun first in Indonesian ("Sambungan ... arah jam 12").
+const beforeBraceletPass = output;
+output = output.replace(
+  /e\+\(c\?(\[[^\]]*\]\[__prototypeLocale\]):(\[[^\]]*\]\[__prototypeLocale\])\)\+(\[[^\]]*\]\[__prototypeLocale\])\+String\(r\+1\)\.padStart\(2,"0"\)/g,
+  (match, centreLookup, outerLookup, linkLookup) =>
+    `((Gn==="id"?"Sambungan "+(c?"tengah ":"luar ")+String(r+1).padStart(2,"0")+" arah jam "+(i>0?"12":"6"):e+(c?${centreLookup}:${outerLookup})+${linkLookup}+String(r+1).padStart(2,"0")))`,
+);
+for (const [key, idText] of [
+  ["End", "Sambungan ujung melengkung arah jam "],
+  ["Pins", "Pin sambungan gelang arah jam "],
+  ["Fold", "Sayap gesper kupu-kupu arah jam "],
+]) {
+  const pattern = new RegExp(`t\\+"${key}",e\\+(\\[[^\\]]*\\]\\[__prototypeLocale\\])`, "g");
+  let found = false;
+  output = output.replace(pattern, (match, arrayLookup) => {
+    found = true;
+    return `t+"${key}",(Gn==="id"?"${idText}"+(i>0?"12":"6"):e+${arrayLookup})`;
+  });
+  if (!found) throw new Error(`Could not reorder Indonesian bracelet name (${key})`);
+}
+if (output === beforeBraceletPass) throw new Error("Could not reorder Indonesian bracelet names");
+
+// Re-parse the generated bundle and verify every localized lookup now resolves to the Indonesian dictionary entry.
+const builtAst = parse(output, { sourceType: "script", allowReturnOutsideFunction: true });
+let verified = 0;
+traverse(builtAst, {
+  MemberExpression(nodePath) {
+    const node = nodePath.node;
+    if (!node.computed || !t.isIdentifier(node.property, { name: "__prototypeLocale" })) return;
+    const values = node.object.elements.map(stringValue);
+    if (values[0] !== expectedByEnglish.get(values[1])) throw new Error(`Unlocalized triple remains: ${JSON.stringify(values)}`);
+    verified++;
+  },
+  CallExpression(nodePath) {
+    const node = nodePath.node;
+    if (!t.isIdentifier(node.callee, { name: "oe" })) return;
+    const values = node.arguments.map(stringValue);
+    if (values[0] !== expectedByEnglish.get(values[1])) throw new Error(`Unlocalized oe() call remains: ${JSON.stringify(values)}`);
+    verified++;
+  },
+});
+if (verified !== triples.length) throw new Error(`Verified ${verified} sites, expected ${triples.length}`);
+
+new vm.Script(output, { filename: "watch.js" });
+fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+fs.writeFileSync(outputPath, output);
+
+const uniqueSources = new Set(triples.map(triple => triple.source[1]));
+const uniqueIds = new Set(triples.map(triple => dictionary[triple.source[1]]));
+console.log(`Localized ${triples.length} translation sites (${uniqueSources.size} unique source strings, ${uniqueIds.size} unique Indonesian strings).`);
+console.log(`Wrote ${path.relative(root, outputPath)} (${Buffer.byteLength(output).toLocaleString()} bytes).`);

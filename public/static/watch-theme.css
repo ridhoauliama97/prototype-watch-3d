@@ -1,0 +1,481 @@
+/* Dark theme (Charcoal) contrast and surface polish.
+   Loaded after watch.css. Everything here is scoped to body.night so the
+   original light theme stays untouched. */
+
+html:has(body.night) {
+  color-scheme: dark;
+  background: #0f0e0d;
+}
+
+body.night {
+  /* Text ramp: warm off-white, warmer secondary, quieter tertiary. */
+  --ink: #f2eee6;
+  --muted: #c9c1b6;
+  --light: #b6ada1;
+  --accent: #f0c29c;
+  --gold: #f0c29c;
+
+  /* Surfaces and hairlines. */
+  --rule: rgba(239, 218, 189, 0.24);
+  --rule-strong: rgba(239, 218, 189, 0.42);
+  --panel: rgba(35, 33, 30, 0.97);
+  --close: rgba(66, 61, 54, 0.92);
+  --paper: #34312d;
+  --faint: rgba(255, 242, 223, 0.07);
+  --field: #191816;
+  --field-hover: #201e1b;
+
+  /* Fix the original inherited dark-on-dark color: :root owns color:var(--ink),
+     while the night tokens live on body, so body must reset its own color. */
+  color: var(--ink);
+  caret-color: var(--accent);
+  background: radial-gradient(ellipse 81% 121% at 48% 28%, #3a3835 0%, #1d1b1a 64%, #0f0e0d 100%);
+}
+
+body.night ::selection {
+  color: #fffaf3;
+  background: rgba(240, 194, 156, 0.32);
+}
+
+/* -------------------------------------------------------------------------- */
+/* HUD: wordmark, utilities, view rail, controls, timebar, zoom                */
+/* -------------------------------------------------------------------------- */
+
+body.night #hud {
+  color: var(--ink);
+}
+
+body.night .wordmark .serif {
+  color: var(--ink);
+}
+
+body.night .wordmark .compass {
+  color: var(--accent);
+}
+
+body.night .edition {
+  color: var(--muted);
+}
+
+body.night .back-link {
+  color: var(--ink);
+  opacity: 0.82;
+}
+
+body.night .back-link:hover {
+  color: var(--accent);
+  opacity: 1;
+}
+
+body.night #utilities button,
+body.night #zoom button {
+  color: var(--ink);
+}
+
+body.night #language {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+body.night #utilities button:hover,
+body.night #zoom button:hover {
+  color: var(--accent);
+  background: var(--close);
+}
+
+body.night #utilities button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--close);
+}
+
+body.night #play {
+  color: var(--ink);
+  border-color: var(--rule-strong);
+  background: rgba(255, 242, 223, 0.035);
+}
+
+body.night #play:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--close);
+}
+
+body.night #rate {
+  color: var(--muted);
+}
+
+body.night #rate:hover {
+  color: var(--accent);
+}
+
+body.night #zoom .divider {
+  background: var(--rule-strong);
+}
+
+body.night #shots button {
+  color: var(--muted);
+}
+
+body.night #shots button:hover {
+  color: var(--ink);
+}
+
+body.night #shots [aria-current="true"] {
+  color: var(--ink);
+}
+
+body.night #shots .num {
+  color: var(--light);
+}
+
+body.night #shots [aria-current="true"] .num {
+  color: var(--accent);
+}
+
+body.night #tools button {
+  color: var(--muted);
+}
+
+body.night #tools svg {
+  color: var(--ink);
+}
+
+body.night #tools button[aria-pressed="true"],
+body.night #tools button[aria-pressed="true"] svg,
+body.night #tools button:hover,
+body.night #tools button:hover svg {
+  color: var(--accent);
+}
+
+body.night #tour-start {
+  color: var(--ink);
+  border-bottom-color: var(--rule-strong);
+}
+
+body.night #tour-start:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* Swatches: lift the leather off the charcoal background and ring the active strap. */
+body.night .swatch {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+body.night .leatherband {
+  background: linear-gradient(137deg, #3d241e, #6b4536 42%, #3d251e 80%);
+}
+
+body.night #bands button {
+  color: var(--muted);
+}
+
+body.night #bands button:hover,
+body.night #bands button[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+body.night #bands button[aria-pressed="true"] .swatch {
+  outline-color: var(--accent);
+}
+
+body.night.clean #utilities:not(:hover) {
+  opacity: 0.55;
+}
+
+body.night #dragHint,
+body.night #notice,
+body.night #readout {
+  color: var(--ink);
+  background: var(--panel);
+  border-color: var(--rule-strong);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(16px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Drawer: headings, actions, lists, forms, ranges, notices                    */
+/* -------------------------------------------------------------------------- */
+
+body.night #drawer {
+  background: linear-gradient(180deg, rgba(40, 37, 33, 0.975) 0%, rgba(31, 29, 26, 0.985) 100%);
+  border-color: var(--rule);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  scrollbar-color: rgba(239, 218, 189, 0.34) transparent;
+}
+
+body.night #drawer header button {
+  color: var(--ink);
+}
+
+body.night #drawer header button:hover {
+  color: var(--accent);
+  background: var(--close);
+}
+
+body.night #panelTitle,
+body.night #contents h3 {
+  color: var(--ink);
+}
+
+body.night #contents h2,
+body.night #contents .rowhead,
+body.night #contents p,
+body.night #contents footer {
+  color: var(--muted);
+}
+
+body.night #contents footer {
+  color: var(--light);
+}
+
+body.night #contents section + section {
+  border-top-color: var(--rule);
+}
+
+body.night #contents .rowhead strong {
+  color: var(--ink);
+}
+
+body.night #contents td:first-child {
+  color: var(--muted);
+}
+
+body.night #contents td:last-child {
+  color: var(--ink);
+}
+
+body.night #contents,
+body.night #listbox {
+  scrollbar-color: rgba(239, 218, 189, 0.34) transparent;
+}
+
+/* Action buttons: quiet surface by default, bright cream for active/primary. */
+body.night .action {
+  color: var(--ink);
+  border-color: var(--rule);
+  background: rgba(255, 242, 223, 0.03);
+}
+
+body.night button.action:hover:not(:disabled):not(.primary):not([aria-pressed="true"]) {
+  color: var(--ink);
+  border-color: var(--rule-strong);
+  background: var(--close);
+}
+
+body.night button.action[aria-pressed="true"],
+body.night button.primary,
+body.night button.primary:hover:not(:disabled) {
+  color: #201c18;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+body.night button.action[aria-pressed="true"]:hover:not(:disabled),
+body.night button.primary:hover:not(:disabled) {
+  color: #181512;
+  background: #fffaf1;
+  border-color: #fffaf1;
+}
+
+body.night #contents .action:disabled {
+  opacity: 0.48;
+  background: rgba(255, 242, 223, 0.015);
+}
+
+body.night .list > button,
+body.night .lineitem {
+  color: var(--ink);
+  border-bottom-color: var(--rule);
+}
+
+body.night .list > button:hover,
+body.night .lineitem button:hover {
+  color: var(--accent);
+}
+
+body.night .list > button small,
+body.night .lineitem small {
+  color: var(--light);
+}
+
+body.night .list svg,
+body.night .lineitem svg {
+  color: var(--muted);
+}
+
+body.night .list > button:hover svg,
+body.night .lineitem button:hover svg,
+body.night .lineitem [aria-pressed="true"],
+body.night .lineitem [aria-pressed="true"] svg {
+  color: var(--accent);
+}
+
+body.night .lineitem.hideitem .name {
+  opacity: 0.58;
+}
+
+/* Inputs and selects: sunken charcoal fields with clear borders and light text. */
+body.night input[type="search"],
+body.night input[type="date"],
+body.night input[type="time"],
+body.night input[type="number"],
+body.night select {
+  color: var(--ink);
+  background-color: var(--field);
+  border-color: var(--rule);
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.28);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+body.night input[type="search"]:hover,
+body.night input[type="date"]:hover,
+body.night input[type="time"]:hover,
+body.night input[type="number"]:hover,
+body.night select:hover {
+  background-color: var(--field-hover);
+  border-color: var(--rule-strong);
+}
+
+body.night input[type="search"]:focus-visible,
+body.night input[type="date"]:focus-visible,
+body.night input[type="time"]:focus-visible,
+body.night input[type="number"]:focus-visible,
+body.night select:focus-visible {
+  border-color: var(--accent);
+}
+
+body.night input::placeholder {
+  color: #a9a195;
+  opacity: 1;
+}
+
+body.night select option {
+  color: var(--ink);
+  background-color: #25221f;
+}
+
+body.night input[type="range"] {
+  accent-color: var(--accent);
+}
+
+/* Calendar correction notice: warm coral tint instead of a barely visible wash. */
+body.night .correction {
+  color: #ffc8b8;
+  background: rgba(190, 84, 64, 0.14);
+  border: 1px solid rgba(255, 171, 150, 0.22);
+}
+
+body.night #contents .correction p {
+  color: inherit;
+}
+
+body.night .correction .action {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 200, 184, 0.28);
+}
+
+body.night .correction .action:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 200, 184, 0.48);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Language and Share modals (also covers dialogs mounted on <html> in         */
+/* fullscreen mode)                                                            */
+/* -------------------------------------------------------------------------- */
+
+html:has(body.night) .m-modal {
+  color: #f2eee6;
+  background: linear-gradient(180deg, rgba(40, 37, 33, 0.985) 0%, rgba(31, 29, 26, 0.99) 100%);
+  border: 1px solid rgba(239, 218, 189, 0.24);
+  border-radius: 15px;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+html:has(body.night) .m-modal::backdrop {
+  background: rgba(5, 5, 5, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+html:has(body.night) .m-modal .m-modal-title {
+  border-bottom-color: rgba(239, 218, 189, 0.22);
+}
+
+html:has(body.night) .m-modal .m-modal-title h2 {
+  color: #f2eee6;
+}
+
+html:has(body.night) .m-modal .m-modal-title button {
+  color: #f2eee6;
+  border-radius: 50%;
+}
+
+html:has(body.night) .m-modal .m-modal-title button:hover {
+  color: #f0c29c;
+  background: rgba(66, 61, 54, 0.82);
+  opacity: 1;
+}
+
+html:has(body.night) .m-modal .m-body a {
+  color: #f2eee6;
+  border-bottom-color: rgba(239, 218, 189, 0.2);
+}
+
+html:has(body.night) .m-modal .m-body a[aria-current] {
+  color: #f0c29c;
+}
+
+html:has(body.night) .m-modal .m-body a:hover {
+  color: #f0c29c;
+  opacity: 1;
+}
+
+html:has(body.night) .m-modal .m-share-info {
+  color: #f2eee6;
+}
+
+html:has(body.night) .m-modal .m-hint {
+  color: #c9c1b6;
+}
+
+html:has(body.night) .m-modal .m-qr {
+  padding: 6px;
+  background: #fff;
+  border-radius: 9px;
+}
+
+html:has(body.night) .m-modal input {
+  color: #f2eee6;
+  background: #191816;
+  border: 1px solid rgba(239, 218, 189, 0.24);
+  border-radius: 8px;
+  padding: 12px 11px;
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.28);
+}
+
+html:has(body.night) .m-modal input:focus-visible {
+  border-color: #f0c29c;
+  outline: 2px solid rgba(240, 194, 156, 0.7);
+  outline-offset: 2px;
+}
+
+html:has(body.night) .m-modal .m-actions button {
+  color: #201c18;
+  background: #f2eee6;
+  border: 1px solid #f2eee6;
+  border-radius: 8px;
+}
+
+html:has(body.night) .m-modal .m-actions button:hover {
+  color: #181512;
+  background: #fffaf1;
+  border-color: #fffaf1;
+  opacity: 1;
+}
+
+html:has(body.night) .m-modal .m-status {
+  color: #c9c1b6;
+}

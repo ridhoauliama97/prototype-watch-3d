@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="%%LANG%%">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e7e3dc">
+<title>%%TITLE%%</title>
+<meta name="exhibition" content="">
+<meta name="description" content="%%DESCRIPTION%%">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prototype 01">
+<meta property="og:title" content="%%TITLE%%">
+<meta property="og:description" content="%%DESCRIPTION%%">
+<meta property="og:image" content="/social/en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prototype 01">
+<meta property="og:locale" content="%%OG_LOCALE%%">
+<meta property="og:url" content="%%CANONICAL%%">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="%%CANONICAL%%">
+<link rel="icon" href="/mark.svg">
+<link rel="alternate" hreflang="id" href="/id/watch/">
+<link rel="alternate" hreflang="en" href="/en/watch/">
+<link rel="alternate" hreflang="x-default" href="/en/watch/">
+<link rel="stylesheet" href="/static/watch.css">
+<link rel="stylesheet" href="/static/watch-theme.css">
+</head>
+<body>
+<div id="stage"><canvas id="view" tabindex="0" aria-label="%%CANVAS_LABEL%%"></canvas></div>
+<div id="loading" role="status"><span class="compass"></span><span>%%LOADING%%</span></div>
+<div id="hud" hidden>
+ <header class="wordmark"><span class="compass"></span><div><div class="serif">Prototype <i>01</i></div><div class="edition">QUANTIÈME PERPÉTUEL</div></div></header>
+ <nav aria-label="%%NAV_STRAP%%" id="bands"></nav>
+ <div id="utilities" class="utility"></div>
+ <nav aria-label="%%NAV_VIEWS%%" id="shots"></nav>
+ <nav aria-label="%%NAV_CONTROLS%%" id="tools"></nav>
+ <footer id="timebar"></footer><div id="zoom"></div>
+ <div id="dragHint" role="status" hidden></div>
+ <div id="readout" hidden></div>
+ <div id="notice" aria-live="polite" hidden></div>
+ <aside id="drawer" hidden aria-labelledby="panelTitle">
+  <header><h1 id="panelTitle"></h1><button data-do="close" title="%%CLOSE%%" aria-label="%%CLOSE%%"></button></header>
+  <div id="contents"></div>
+ </aside>
+</div>
+<noscript><style>#loading{display:none}#hud{display:none!important}body{display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}</style>%%NOSCRIPT%%</noscript>
+<script src="/static/watch.js"></script>
+</body>
+</html>
