@@ -71,6 +71,11 @@ All watch deep links are preserved, including `view`, `band`, `tour`, `demo`,
 - **Collection landing pages** at `/id/` and `/en/` for the watch's back link:
   a localized hero with an edition switcher (leather / movement / bracelet),
   key specifications, and three view cards linking into the 3D experience.
+- **First-visit tutorial**: a bilingual three-step guide opens automatically after
+  the watch loads, once per browser (remembered in `localStorage`). It maps the
+  four HUD areas, explains left-drag rotate, right-drag / Shift-drag pan, wheel /
+  pinch zoom, double-click focus, crown and micro-rotor interactions, and
+  keyboard shortcuts.
 
 ### Dark theme polish
 
@@ -110,6 +115,8 @@ public/                       Generated static site (deployable as-is)
     watch.js                  Generated en/id bundle (English default; do not edit by hand)
     watch.css                 Original watch bundle stylesheet
     watch-theme.css           Dark theme contrast and component polish (scoped to body.night)
+    watch-tutorial.css        First-visit tutorial dialog styles (light/dark)
+    watch-tutorial.js         First-visit tutorial content, navigation, and localStorage gate
     exhibition.css            Original exhibition stylesheet (hero/landing reuse)
     landing.css, landing.js   Collection landing additions
     *.woff2                   Fonts

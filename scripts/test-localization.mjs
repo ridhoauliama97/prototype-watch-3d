@@ -167,6 +167,29 @@ for (const html of [idWatch, enWatch]) {
   assert.ok(baseCss !== -1 && themeCss > baseCss, "Dark theme stylesheet must load after the base watch stylesheet");
 }
 
+// First-visit tutorial and its asset hookup.
+for (const html of [idWatch, enWatch]) {
+  const tutorialCss = html.indexOf('href="/static/watch-tutorial.css"');
+  assert.ok(tutorialCss > html.indexOf('href="/static/watch-theme.css"'), "Tutorial stylesheet must load after the watch theme");
+  assert.ok(html.includes('<script src="/static/watch.js"></script>'), "Watch bundle script tag missing");
+  assert.ok(html.includes('<script src="/static/watch-tutorial.js"></script>'), "Tutorial script tag missing");
+}
+const tutorialJs = read("public/static/watch-tutorial.js");
+const tutorialCss = read("public/static/watch-tutorial.css");
+for (const needle of [
+  "prototype-01-tutorial-seen-v1",
+  "Right-click + drag",
+  "Left-click + drag",
+  "Klik kanan + seret",
+  "Klik kiri + seret",
+  "tur singkat",
+]) {
+  assert.ok(tutorialJs.includes(needle), `Tutorial content missing: ${needle}`);
+}
+for (const needle of ["#watch-tutorial", "body.night #watch-tutorial", "tut-controls", "tut-zones"]) {
+  assert.ok(tutorialCss.includes(needle), `Tutorial stylesheet missing: ${needle}`);
+}
+
 // Dark theme polish: inherited text must switch to the dark ink ramp and components must be covered.
 const themeCss = read("public/static/watch-theme.css");
 for (const needle of [
@@ -212,6 +235,8 @@ for (const asset of [
   "public/static/watch.js",
   "public/static/watch.css",
   "public/static/watch-theme.css",
+  "public/static/watch-tutorial.js",
+  "public/static/watch-tutorial.css",
   "public/static/exhibition.css",
   "public/static/landing.css",
   "public/static/landing.js",

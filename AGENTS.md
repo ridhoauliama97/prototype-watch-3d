@@ -17,7 +17,7 @@ Generated files (rebuild instead of editing):
 - `public/static/watch.js` — built by `scripts/build-watch.mjs` from `src/vendor/watch.original.js`, `src/locales/id-watch.json`, and `src/locales/watch-copy-overrides.json`.
 - `public/en|id/watch/index.html` and `public/en|id/index.html` — built by `scripts/build-pages.mjs` from `src/pages/watch.template.html`, `src/pages/home.template.html`, and inline copy/data in the script.
 
-Hand-authored files live directly under `public/static/`: `watch.css`, `watch-theme.css`, `exhibition.css`, `landing.css`, `landing.js`. `public/index.html` and `public/watch/index.html` are hand-maintained static-host fallback redirects to `/en/watch/`; `server.mjs` handles redirects under Node.
+Hand-authored files live directly under `public/static/`: `watch.css`, `watch-theme.css`, `watch-tutorial.css`, `watch-tutorial.js`, `exhibition.css`, `landing.css`, `landing.js`. `public/index.html` and `public/watch/index.html` are hand-maintained static-host fallback redirects to `/en/watch/`; `server.mjs` handles redirects under Node.
 
 ## Localization and bundle gotchas
 
@@ -28,6 +28,7 @@ Hand-authored files live directly under `public/static/`: `watch.css`, `watch-th
 - Several behaviors are patched directly in `build-watch.mjs`, not via the dictionary: compact view labels, Indonesian weekday/month markings, Indonesian noun-order fixes for generated part names, the local-device clock seed, and the local-time footer copy. Update both the patch and its assertions in `scripts/test-localization.mjs`.
 - `scripts/test-localization.mjs` hard-codes counts (607 translation sites, 569 English source strings), exact generated snippets, and stylesheet order. Intentional bundle or copy changes require updating those expectations alongside the build output.
 - `watch-theme.css` loads after `watch.css`; dark-theme rules must stay scoped to `body.night` (with `html:has(body.night)` where needed) so the light theme remains untouched.
+- `watch-tutorial.css` and `watch-tutorial.js` provide the first-visit onboarding tutorial on both watch pages; they are hand-authored, not generated. The tutorial is gated by `localStorage["prototype-01-tutorial-seen-v1"]`, opens after the watch finishes loading, and uses bilingual copy from `COPY` in the script. Update both languages together and keep its script after `watch.js` in the watch template.
 
 ## Deployment
 
